@@ -1,0 +1,14 @@
+apiVersion: 1
+
+datasources:
+  - name: Graylog (OpenSearch)
+    type: elasticsearch
+    uid: graylog-opensearch
+    access: proxy
+    url: http://opensearch:9200
+    editable: false
+    jsonData:
+      index: "graylog_*"
+      timeField: timestamp
+      logMessageField: message
+      logLevelField: log_level

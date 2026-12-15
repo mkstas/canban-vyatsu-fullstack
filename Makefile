@@ -3,25 +3,18 @@ include .env
 export
 endif
 
-.DEFAULT_GOAL := help
-.PHONY: help init build up down clean ps logs composer sh psql migrate cron key-generate encrypt decrypt
+.PHONY: init ps logs psql sh composer app-build app-up app-down app-clean \
+	mon-up mon-up mon-down mon-ps mon-check mon-reload \
+	pg-monitoring logs-up logs-down
 
-help:
-	@echo "make init              — create .env from .env.example"
-	@echo "make build             — build images"
-	@echo "make up                — up containers"
-	@echo "make down              — stop and delete containers"
-	@echo "make clean             — stop and delete containers with volumes"
-	@echo "make ps                — containers status"
-	@echo "make logs              — logs from all services"
-	@echo "make psql              — psql to postgres"
-	@echo "make sh                — php shell"
-	@echo "make composer          — install composer dependencies"
-	@echo "make migrate           — run database migrations"
-	@echo "make cron              — run cron tasks manually"
-	@echo "make key-generate      — generate APP_KEY"
-	@echo "make encrypt VALUE=... — encrypt a config parameter"
-	@echo "make decrypt VALUE=... — decrypt a config parameter"
+COMPOSE     = docker compose
+COMPOSE_MON = docker compose -f compose.yaml -f compose.monitoring.yaml
+COMPOSE_LOG = $(COMPOSE_MON) -f compose.logging.yaml
+COMPOSE_ALL = $(COMPOSE_LOG) --profile '*'
+
+MAILPIT_URL    = http://127.0.0.1:$(or $(MAILPIT_PORT),8025)
+GRAFANA_URL    = http://127.0.0.1:$(or $(GRAFANA_PORT),3000)
+PROMETHEUS_URL = http://127.0.0.1:$(or $(PROMETHEUS_PORT),9090)
 
 init:
 	@if [ -f .env ]; then \
@@ -36,18 +29,6 @@ init:
 		echo ".env created (UID=$$CURRENT_UID, GID=$$CURRENT_GID)"; \
 	fi
 
-build:
-	@docker compose build
-
-up:
-	@docker compose up -d
-
-down:
-	@docker compose down
-
-clean:
-	@docker compose down -v
-
 ps:
 	@docker compose ps
 
@@ -61,19 +42,51 @@ sh:
 	@docker compose exec php sh
 
 composer:
-	@docker compose exec -u www-data -e COMPOSER_CACHE_DIR=/tmp/composer-cache php composer install
+	@docker compose exec -u www-data php composer install
 
-migrate:
-	@docker compose exec -u www-data php php bin/migrate.php
+app-build:
+	@docker compose build
 
-cron:
-	@docker compose exec -u www-data cron /usr/local/bin/trello-cron
+app-up:
+	@docker compose up -d
 
-key-generate:
-	@docker compose exec php php bin/config.php key:generate
+app-down:
+	@docker compose down
 
-encrypt:
-	@docker compose exec php php bin/config.php encrypt "$(VALUE)"
+app-clean:
+	@docker compose down -v
 
-decrypt:
-	@docker compose exec php php bin/config.php decrypt "$(VALUE)"
+mon-up:
+	$(COMPOSE_MON) up -d
+
+mon-down:
+	$(COMPOSE_ALL) rm -sf $$($(COMPOSE_ALL) config --services | grep -vxF "$$($(COMPOSE) config --services)")
+	$(COMPOSE) up -d
+
+mon-ps:
+	$(COMPOSE_MON) --profile '*' ps
+
+mon-check:
+	$(COMPOSE_MON) run --rm --no-deps --entrypoint promtool prometheus check config /etc/prometheus/prometheus.yml
+	$(COMPOSE_MON) run --rm --no-deps --entrypoint promtool prometheus check rules /etc/prometheus/rules/alerts.yml
+	$(COMPOSE_MON) run --rm --no-deps blackbox-exporter --config.file=/etc/blackbox_exporter/blackbox.yml --config.check
+	$(COMPOSE_MON) run --rm --no-deps --entrypoint amtool alertmanager check-config /etc/alertmanager/alertmanager.yml
+
+mon-reload:
+	curl -fsS -X POST http://127.0.0.1:$(or $(PROMETHEUS_PORT),9090)/-/reload && echo "Prometheus: конфиг и правила перечитаны"
+	curl -fsS -X POST http://127.0.0.1:$(or $(ALERTMANAGER_PORT),9093)/-/reload && echo "Alertmanager: конфиг перечитан"
+
+pg-monitoring:
+	$(COMPOSE) restart postgres
+	$(COMPOSE) up -d --wait postgres
+	$(COMPOSE) exec postgres sh /docker-entrypoint-initdb.d/monitoring.sh
+	@echo "Готово: пользователь экспортера и pg_stat_statements на месте"
+
+logs-up:
+	$(COMPOSE_LOG) up -d --wait --wait-timeout 300 $$($(COMPOSE_LOG) config --services | grep -vx graylog-init)
+	$(COMPOSE_LOG) up graylog-init --exit-code-from graylog-init 2>&1 | grep 'graylog-init-1' || true
+	@echo "Graylog: http://127.0.0.1:$(or $(GRAYLOG_PORT),9000)/ (admin / пароль из .env)"
+
+logs-down:
+	$(COMPOSE_LOG) rm -sf $$($(COMPOSE_LOG) config --services | grep -vxF "$$($(COMPOSE_MON) config --services)")
+	$(COMPOSE_MON) up -d

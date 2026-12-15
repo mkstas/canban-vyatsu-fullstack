@@ -1,14 +1,8 @@
-x-php-build: &php-build
-  context: ./docker/php
-  args:
-    UID: ${UID:-1000}
-    GID: ${GID:-1000}
-
 services:
   postgres:
     build:
       context: ./docker/postgres
-    image: ${DOCKERHUB_NAMESPACE}/trello-postgres:${IMAGE_TAG}
+    image: ${DOCKERHUB_NAMESPACE}/canban-postgres:${IMAGE_TAG}
     command: postgres -c config_file=/etc/postgresql/postgresql.conf
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -26,16 +20,20 @@ services:
           "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d ${POSTGRES_DB}",
         ]
       interval: 5s
-      timeout: 3s
-      retries: 5
-      start_period: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
     restart: unless-stopped
 
   php:
-    build: *php-build
-    image: ${DOCKERHUB_NAMESPACE}/trello-php:${IMAGE_TAG}
+    build:
+      context: ./docker/php
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: ${DOCKERHUB_NAMESPACE}/canban-php:${IMAGE_TAG}
     volumes:
-      - ./app:/var/www/html
+      - ./backend:/var/www/html
       - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro
       - ./docker/php/www.conf:/usr/local/etc/php-fpm.d/www.conf:ro
     environment:
@@ -50,44 +48,28 @@ services:
           "CMD-SHELL",
           "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q pong",
         ]
-      interval: 10s
-      timeout: 3s
+      interval: 5s
+      timeout: 10s
       retries: 3
-      start_period: 10s
-    restart: unless-stopped
-
-  cron:
-    build: *php-build
-    image: ${DOCKERHUB_NAMESPACE}/trello-php:${IMAGE_TAG}
-    user: root
-    entrypoint: ["/usr/local/bin/cron-entrypoint.sh"]
-    volumes:
-      - ./app:/var/www/html
-      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro
-    environment:
-      APP_ENV: ${APP_ENV}
-      APP_KEY: ${APP_KEY}
-    depends_on:
-      postgres:
-        condition: service_healthy
+      start_period: 5s
     restart: unless-stopped
 
   nginx:
     build:
       context: ./docker/nginx
-    image: ${DOCKERHUB_NAMESPACE}/trello-nginx:${IMAGE_TAG}
+    image: ${DOCKERHUB_NAMESPACE}/canban-nginx:${IMAGE_TAG}
     ports:
       - "127.0.0.1:${NGINX_PORT:-8080}:80"
     volumes:
       - ./docker/nginx/conf.d:/etc/nginx/conf.d:ro
-      - ./app:/var/www/html:ro
+      - ./backend:/var/www/html:ro
     depends_on:
       php:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost/nginx-health"]
-      interval: 10s
-      timeout: 3s
+      interval: 5s
+      timeout: 10s
       retries: 3
       start_period: 5s
     restart: unless-stopped

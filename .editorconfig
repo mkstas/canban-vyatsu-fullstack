@@ -9,7 +9,7 @@ trim_trailing_whitespace = true
 [*.php]
 indent_size = 4
 
-[*.{json,yml,yaml}]
+[*.{js,ts,jsx,tsx,json,yml,yaml}]
 indent_size = 2
 
 [composer.*]

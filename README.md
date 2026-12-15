@@ -1,3 +1,1 @@
-# Trello.VyatSu
-
-## Docker, Backend, Frontend
+# Canban Vyatsu - fullstack
