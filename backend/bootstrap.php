@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 
 use Framework\Extensions\Database;
+use Framework\Http\ExceptionHandler;
 use Framework\Http\RequestLogger;
 use Framework\Extensions\SessionHandler;
 
@@ -17,14 +18,7 @@ set_error_handler(function(int $severety, string $message, string $file, int $li
 });
 
 set_exception_handler(function (Throwable $exception) {
-    if (PHP_SAPI === 'cli') {
-        fwrite(STDERR, sprintf("%s: %s\n", $exception::class, $exception->getMessage()));
-        exit(1);
-    }
-
-    RequestLogger::boot()->capture($exception);
-
-    http_response_code(500);
+    ExceptionHandler::boot()->handle($exception);
 });
 
 if (PHP_SAPI !== 'cli') {

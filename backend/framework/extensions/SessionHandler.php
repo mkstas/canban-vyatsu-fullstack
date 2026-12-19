@@ -71,7 +71,7 @@ final class SessionHandler
     public function login(User $user): void
     {
         $this->logout();
-        $this->create((int) $user->user_id);
+        $this->create($user);
     }
 
     public function logout(): void
@@ -90,7 +90,7 @@ final class SessionHandler
         $this->clearCookie();
     }
 
-    private function create(int $userId): void
+    private function create(User $user): void
     {
         $token    = bin2hex(random_bytes(32));
         $now      = new DateTimeImmutable();
@@ -100,12 +100,13 @@ final class SessionHandler
 
         $this->current = Session::create([
             'session_id'   => hash('sha256', $token),
-            'user_id'      => $userId,
+            'user_id'      => (int) $user->user_id,
             'ip_address'   => $_SERVER['REMOTE_ADDR'] ?? null,
             'created_at'   => $now,
             'expires_at'   => $now->modify(sprintf('+%d seconds', $lifetime)),
             'last_seen_at' => $now,
         ]);
+        $this->current->setRelation('user', $user);
 
         $this->setCookie($token, $lifetime);
     }
