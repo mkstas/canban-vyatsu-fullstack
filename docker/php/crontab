@@ -1,0 +1,1 @@
+*/2 * * * * root /usr/local/bin/php /var/www/html/bin/cron.php >/dev/null 2>&1

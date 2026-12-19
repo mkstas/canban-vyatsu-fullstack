@@ -1,0 +1,16 @@
+{
+    "name": "canban/app",
+    "type": "project",
+    "require": {
+        "php": ">=8.5",
+        "monolog/monolog": "^3.14",
+        "illuminate/database": "^13.48",
+        "illuminate/events": "^13.48",
+        "illuminate/filesystem": "^13.48"
+    },
+    "autoload": {
+        "psr-4": {
+            "Framework\\": "framework/"
+        }
+    }
+}

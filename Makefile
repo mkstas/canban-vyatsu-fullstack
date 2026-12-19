@@ -44,6 +44,18 @@ sh:
 composer:
 	@docker compose exec -u www-data php composer install
 
+migrate:
+	@docker compose exec -u www-data php php bin/migrate.php
+
+key-generate:
+	@docker compose exec php php bin/config.php key:generate
+
+encrypt:
+	@docker compose exec php php bin/config.php encrypt "$(VALUE)"
+
+decrypt:
+	@docker compose exec php php bin/config.php decrypt "$(VALUE)"
+
 app-build:
 	@docker compose build
 
