@@ -1,12 +1,14 @@
-export type ApiEnvelope = {
-  is_successful: boolean;
-  time: string;
+export type ApiUser = {
+  id: number;
+  email: string;
+  name: string;
 };
 
-export type ApiFailure = ApiEnvelope & {
-  is_successful: false;
-  error: string;
-  parameter_errors?: Record<string, string[]>;
+export type AuthResponse = {
+  user: ApiUser;
 };
 
-export type ApiSuccess<T> = ApiEnvelope & { is_successful: true } & T;
+export type ApiErrorBody = {
+  message?: string;
+  errors?: Record<string, { rule: string; [key: string]: unknown }[] | string[]>;
+};
