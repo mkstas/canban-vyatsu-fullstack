@@ -3,6 +3,7 @@ import { Header } from '../widgets/header';
 import { Routes, Route } from 'react-router';
 import { LoginPage } from '../pages/login';
 import { MainPage } from '../pages/main';
+import { BoardPage } from '../pages/board';
 import { NotFoundPage } from '../pages/not-found';
 import { RegisterPage } from '../pages/register';
 import { RequireAuth } from './RequireAuth';
@@ -16,6 +17,7 @@ export const App: FC = () => {
         <Routes>
           <Route element={<RequireAuth />}>
             <Route index element={<MainPage />} />
+            <Route path='boards/:boardId' element={<BoardPage />} />
           </Route>
 
           <Route path='login' element={<LoginPage />} />
