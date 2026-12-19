@@ -1,3 +1,5 @@
 .env
 **/vendor/
 **/logs/
+**/node_modules
+**/dist
