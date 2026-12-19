@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use Framework\Extensions\Database;
 use Framework\Http\RequestLogger;
 use Framework\Extensions\SessionHandler;
 
@@ -31,5 +32,6 @@ if (PHP_SAPI !== 'cli') {
         RequestLogger::boot()->write();
     });
 
+    Database::boot();
     SessionHandler::boot()->start();
 }
