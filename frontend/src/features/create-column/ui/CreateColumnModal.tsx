@@ -1,5 +1,5 @@
 ﻿import { Modal } from '../../../shared/ui';
-import type { Column } from '../../../shared/types';
+import type { Column } from '../../../entities/column';
 import { CreateColumnForm } from './CreateColumnForm';
 
 type Props = {

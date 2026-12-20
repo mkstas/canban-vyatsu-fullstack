@@ -17,10 +17,21 @@ export function Modal({ title, isOpen, onClose, children }: ModalProps) {
           <h2 className='text-lg font-semibold text-slate-900'>{title}</h2>
           <button
             type='button'
-            className='rounded px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+            className='rounded-md p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700'
             onClick={onClose}
+            aria-label='Закрыть'
+            title='Закрыть'
           >
-            Закрыть
+            <svg
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='1.8'
+              className='size-5'
+              aria-hidden='true'
+            >
+              <path strokeLinecap='round' strokeLinejoin='round' d='M6 6l12 12M18 6 6 18' />
+            </svg>
           </button>
         </div>
         {children}

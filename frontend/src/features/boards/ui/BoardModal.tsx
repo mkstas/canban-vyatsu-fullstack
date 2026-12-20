@@ -1,5 +1,5 @@
 ﻿import { Modal } from '../../../shared/ui';
-import type { Board } from '../../../shared/types';
+import type { Board } from '../../../entities/board';
 import { BoardForm } from './BoardForm';
 
 type Props = {

@@ -1,6 +1,6 @@
 ﻿import { Alert, Button, Input } from '../../../shared/ui';
-import { useBoardForm } from '../model/useBoardForm';
-import type { Board } from '../../../shared/types';
+import { useBoardForm } from '../../../entities/board';
+import type { Board } from '../../../entities/board';
 
 type Props = {
   initial?: Pick<Board, 'title'>;

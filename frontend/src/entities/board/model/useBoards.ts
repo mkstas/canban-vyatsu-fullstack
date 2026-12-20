@@ -1,6 +1,6 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
 import { createBoard, deleteBoard, listBoards, updateBoard } from '../../../shared/lib/api';
-import type { Board } from '../../../shared/types';
+import type { Board } from './types';
 
 export function useBoards() {
   const [boards, setBoards] = useState<Board[]>([]);

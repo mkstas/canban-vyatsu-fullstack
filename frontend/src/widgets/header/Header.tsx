@@ -17,7 +17,7 @@ export function Header() {
 
         {user ? (
           <div className='flex items-center gap-3'>
-            <span className='text-sm text-slate-600'>Здравствуйте, {user.name}</span>
+            <span className='text-sm text-slate-600'>{user.name}</span>
             <Button
               variant='secondary'
               onClick={() => {

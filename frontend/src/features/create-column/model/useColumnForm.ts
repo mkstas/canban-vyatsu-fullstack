@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { ApiError, formatParameterErrors, formatRequestError } from '../../../shared/lib/api';
-import type { Column } from '../../../shared/types';
+import type { Column } from '../../../entities/column';
 
 type Props = {
   initial?: Pick<Column, 'title' | 'color'>;

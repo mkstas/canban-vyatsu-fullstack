@@ -1,5 +1,5 @@
 ﻿import { request } from './api';
-import type { Column } from '../../types';
+import type { Column } from '../../../entities/column';
 
 export async function listColumns(boardId: number): Promise<Column[]> {
   const data = await request<{ columns: Column[] }>(`/api/boards/${boardId}/columns`);

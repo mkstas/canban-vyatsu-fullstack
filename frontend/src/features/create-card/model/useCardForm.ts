@@ -1,15 +1,15 @@
 ﻿import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { ApiError, formatParameterErrors, formatRequestError } from '../../../shared/lib/api';
-import type { Board } from '../../../shared/types';
+import type { Card } from '../../../entities/card';
 
 type Props = {
-  initial?: Pick<Board, 'title'>;
+  initial?: Pick<Card, 'title'>;
   onSubmit: (input: { title: string }) => Promise<unknown>;
   onDone: () => void;
 };
 
-export function useBoardForm({ initial, onSubmit, onDone }: Props) {
+export function useCardForm({ initial, onSubmit, onDone }: Props) {
   const [values, setValues] = useState({ title: initial?.title ?? '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');

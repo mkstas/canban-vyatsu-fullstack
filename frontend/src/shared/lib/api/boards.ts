@@ -1,5 +1,5 @@
 ﻿import { request } from './api';
-import type { Board } from '../../types';
+import type { Board } from '../../../entities/board';
 
 export async function listBoards(): Promise<Board[]> {
   const data = await request<{ boards: Board[] }>('/api/boards');
