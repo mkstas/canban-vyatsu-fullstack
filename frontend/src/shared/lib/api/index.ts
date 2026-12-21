@@ -6,3 +6,5 @@ export { listBoards, getBoard, createBoard, updateBoard, deleteBoard } from './b
 export { listColumns, createColumn, updateColumn, deleteColumn } from './columns';
 export { listCards, createCard, updateCard, deleteCard } from './cards';
 export type { ApiUser, AuthResponse } from './types';
+export { getWeather } from './weather';
+export type { WeatherDay, WeatherForecast } from './weather';

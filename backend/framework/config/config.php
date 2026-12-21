@@ -18,9 +18,11 @@ return [
             'same_site' => 'Lax'
         ],
 
-        'weathet_forecast' => [
+        'weather_forecast' => [
             'key'           => 'enc:WfNkEn/fSPGJ6nftEzhiZBFPMCIRZEUMmFOIHodqsPiU7uavlazaGkDtCAiadKUSgJ5wybHfFmJGGboS',
-            'fallback_city' => 'Kirov'
+            'fallback_city' => 'Kirov',
+            'language'      => 'ru',
+            'cache_ttl'     => 3600
         ],
     ]
 ];

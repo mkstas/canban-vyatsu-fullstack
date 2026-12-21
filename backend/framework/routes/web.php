@@ -6,6 +6,7 @@ use Framework\Http\Controllers\CardController;
 use Framework\Http\Controllers\ColumnController;
 use Framework\Http\Controllers\HomeController;
 use Framework\Http\Controllers\UserController;
+use Framework\Http\Controllers\WeatherController;
 
 $router->get('/', [HomeController::class, 'index']);
 
@@ -14,6 +15,7 @@ $router->post('/auth/login', [AuthController::class, 'login']);
 $router->post('/auth/logout', [AuthController::class, 'logout']);
 
 $router->get('/users/me', [UserController::class, 'me']);
+$router->get('/weather', [WeatherController::class, 'index']);
 
 $router->get('/boards', [BoardController::class, 'index']);
 $router->post('/boards', [BoardController::class, 'store']);
