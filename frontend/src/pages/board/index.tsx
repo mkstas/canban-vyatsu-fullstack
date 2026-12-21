@@ -1,49 +1,18 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { BoardModal } from '../../features/boards';
 import { BoardColumns } from '../../widgets/board-columns';
-import { ApiError, getBoard, updateBoard } from '../../shared/lib/api';
 import { Alert } from '../../shared/ui';
-import type { Board } from '../../entities/board';
+import { useCurrentBoard } from '../../entities/board';
 
 export function BoardPage() {
   const params = useParams();
   const boardId = Number(params.boardId);
   const validBoardId = Number.isFinite(boardId) && boardId > 0;
-  const [board, setBoard] = useState<Board | null>(null);
-  const [isLoading, setIsLoading] = useState(validBoardId);
-  const [error, setError] = useState(validBoardId ? '' : 'Некорректный идентификатор доски');
+  const { board, isLoading, error, update } = useCurrentBoard(validBoardId ? boardId : null);
   const [isBoardModalOpen, setIsBoardModalOpen] = useState(false);
 
-  useEffect(() => {
-    if (!validBoardId) return;
-    let cancelled = false;
-    getBoard(boardId)
-      .then(data => {
-        if (!cancelled) {
-          setBoard(data);
-          setError('');
-        }
-      })
-      .catch(err => {
-        if (cancelled) return;
-        if (err instanceof ApiError && err.status === 404) setError('Доска не найдена');
-        else if (err instanceof ApiError && err.status === 403) setError('Нет доступа к доске');
-        else setError('Не удалось загрузить доску');
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [boardId, validBoardId]);
-
-  const handleUpdateBoard = async (id: number, input: { title: string }) => {
-    const updated = await updateBoard(id, input);
-    setBoard(updated);
-    return updated;
-  };
+  const displayError = validBoardId ? error : 'Некорректный идентификатор доски';
 
   return (
     <div className='flex flex-col gap-6'>
@@ -51,7 +20,7 @@ export function BoardPage() {
         ← К доскам
       </Link>
 
-      <Alert message={error} />
+      <Alert message={displayError} />
 
       {isLoading ? (
         <p className='text-sm text-slate-500'>Загрузка...</p>
@@ -68,7 +37,7 @@ export function BoardPage() {
         board={board}
         onClose={() => setIsBoardModalOpen(false)}
         onCreate={async () => undefined}
-        onUpdate={handleUpdateBoard}
+        onUpdate={update}
       />
     </div>
   );

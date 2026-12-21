@@ -17,5 +17,10 @@ return [
             'secure'    => false,
             'same_site' => 'Lax'
         ],
+
+        'weathet_forecast' => [
+            'key'           => 'enc:WfNkEn/fSPGJ6nftEzhiZBFPMCIRZEUMmFOIHodqsPiU7uavlazaGkDtCAiadKUSgJ5wybHfFmJGGboS',
+            'fallback_city' => 'Kirov'
+        ],
     ]
 ];
